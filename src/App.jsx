@@ -4,6 +4,7 @@ import Menu from "./components/Menu";
 import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
 import OrderTracking from "./components/OrderTracking";
+import TrackingBadge from "./components/TrackingBadge";
 import "./App.css";
 
 export default function App() {
@@ -24,7 +25,7 @@ export default function App() {
   useEffect(() => {
     if (!trackingOpen) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") { setTrackingOpen(false); setActiveOrder(null); }
+      if (e.key === "Escape") setTrackingOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -37,10 +38,12 @@ export default function App() {
     setTrackingOpen(true);
   }, []);
 
+  // Closing keeps the order going: it can be reopened from the header badge.
   function closeTracking() {
     setTrackingOpen(false);
-    setActiveOrder(null);
   }
+
+  const clearActiveOrder = useCallback(() => setActiveOrder(null), []);
 
   function startNewOrder() {
     setTrackingOpen(false);
@@ -69,11 +72,19 @@ export default function App() {
         <div style={{display:"flex",alignItems:"center",gap:"12px"}}>
           <img src={`${import.meta.env.BASE_URL}deliveroo-logo.png`} alt="Deliveroo" height="36" />
           <h1>roo<span style={{color:"#1a271f"}}>food</span></h1>
-          <span className="delivery-eta">
-            <span className="eta-dot" />
-            <span className="eta-icon">🛵</span>
-            Delivery in {deliveryInfo.etaMin}–{deliveryInfo.etaMax} min
-          </span>
+          {activeOrder && !trackingOpen ? (
+            <TrackingBadge
+              order={activeOrder}
+              onOpen={() => setTrackingOpen(true)}
+              onDelivered={clearActiveOrder}
+            />
+          ) : (
+            <span className="delivery-eta">
+              <span className="eta-dot" />
+              <span className="eta-icon">🛵</span>
+              Delivery in {deliveryInfo.etaMin}–{deliveryInfo.etaMax} min
+            </span>
+          )}
         </div>
         <button
           type="button"
