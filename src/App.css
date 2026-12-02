@@ -884,6 +884,32 @@ body {
   color: #1a271f;
 }
 
+/* Fake map */
+.tracking-map {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #e8e4df;
+  aspect-ratio: 2 / 1;
+}
+
+.tracking-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tracking-map-rider {
+  transition: transform 250ms linear;
+}
+
+.tracking-map-cooking {
+  animation: eta-pulse 1.2s ease-in-out infinite;
+}
+
+.tracking-map--delivered .tracking-map-home-ring {
+  animation: eta-pulse 1.2s ease-in-out 3;
+}
+
 @media (max-width: 480px) {
   .modal.tracking {
     padding: 24px 20px;

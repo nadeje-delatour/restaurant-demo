@@ -1,10 +1,11 @@
 import { trackingStages } from "../data";
 import { formatClock, formatCountdown } from "../orderTracking";
 import { useOrderTracking } from "../useOrderTracking";
+import TrackingMap from "./TrackingMap";
 
 export default function OrderTracking({ order, onClose, onStartNewOrder }) {
   const tracking = useOrderTracking(order);
-  const { stageIndex, stage, remainingMs, stageStartTimes, deliveredAt, isDelivered } = tracking;
+  const { stageIndex, stage, stageProgress, remainingMs, stageStartTimes, deliveredAt, isDelivered } = tracking;
 
   function handleOverlayClick() {
     if (isDelivered) onStartNewOrder();
@@ -44,6 +45,8 @@ export default function OrderTracking({ order, onClose, onStartNewOrder }) {
             </>
           )}
         </div>
+
+        <TrackingMap stageKey={stage.key} stageProgress={stageProgress} />
 
         <ol className="tracking-timeline">
           {trackingStages.map((s, i) => {
