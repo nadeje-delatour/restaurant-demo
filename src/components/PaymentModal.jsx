@@ -6,27 +6,31 @@ function generateOrderNumber() {
   return "DL-" + Math.floor(10000 + Math.random() * 90000);
 }
 
-export default function PaymentModal({ cart, onClose, onSuccess }) {
+export default function PaymentModal({ cart, onClose, onPaid }) {
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const tax = subtotal * TAX_RATE;
   const total = subtotal + tax;
 
   const [step, setStep] = useState("summary");
-  const [orderNumber] = useState(generateOrderNumber);
-  const [orderTime] = useState(() => new Date());
   const [form, setForm] = useState({ name: "", number: "", expiry: "", cvv: "" });
 
   useEffect(() => {
     if (step !== "processing") return;
-    const timer = setTimeout(() => setStep("success"), 2000);
+    const timer = setTimeout(() => {
+      // Freeze a copy of the order: the cart is emptied as soon as payment succeeds.
+      onPaid({
+        number: generateOrderNumber(),
+        items: cart.map((item) => ({ ...item })),
+        total,
+        placedAt: Date.now(),
+      });
+    }, 2000);
     return () => clearTimeout(timer);
-  }, [step]);
+  }, [step, cart, total, onPaid]);
 
   function handleOverlayClick() {
     if (step === "processing") return;
-    // Once paid, closing the modal must also clear the cart (same as "Start New Order").
-    if (step === "success") onSuccess();
-    else onClose();
+    onClose();
   }
 
   function handleNumberChange(e) {
@@ -53,14 +57,6 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
     numberValid &&
     expiryValid &&
     form.cvv.length >= 3;
-
-  const formattedTime = orderTime.toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
   return (
     <div className="modal-overlay" onClick={handleOverlayClick}>
@@ -170,32 +166,6 @@ export default function PaymentModal({ cart, onClose, onSuccess }) {
             <div className="spinner" />
             <p className="processing-title">Processing your payment…</p>
             <p className="processing-subtitle">Please do not close this window.</p>
-          </div>
-        )}
-
-        {step === "success" && (
-          <div className="modal-step modal-step-centered">
-            <div className="success-icon">✓</div>
-            <h2 className="success-title">Payment Successful!</h2>
-            <p className="success-meta">Order {orderNumber} · {formattedTime}</p>
-            <ul className="modal-item-list modal-item-list--receipt">
-              {cart.map((item, i) => (
-                <li key={i} className="modal-item-row">
-                  <span className="modal-item-emoji">{item.emoji}</span>
-                  <span className="modal-item-name">{item.name}</span>
-                  <span className="modal-item-qty">x{item.quantity}</span>
-                  <span className="modal-item-price">€{(item.price * item.quantity).toFixed(2)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="modal-totals">
-              <div className="modal-totals-row modal-totals-total">
-                <span>Total paid</span><span>€{total.toFixed(2)}</span>
-              </div>
-            </div>
-            <button className="modal-btn-primary modal-btn-full" onClick={onSuccess}>
-              Start New Order
-            </button>
           </div>
         )}
 

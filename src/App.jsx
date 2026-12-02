@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { dishes, deliveryInfo } from "./data";
 import Menu from "./components/Menu";
 import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
+import OrderTracking from "./components/OrderTracking";
 import "./App.css";
 
 export default function App() {
@@ -10,6 +11,8 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [showPayment, setShowPayment] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
+  const [activeOrder, setActiveOrder] = useState(null);
+  const [trackingOpen, setTrackingOpen] = useState(false);
 
   useEffect(() => {
     if (!cartOpen) return;
@@ -17,6 +20,32 @@ export default function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [cartOpen]);
+
+  useEffect(() => {
+    if (!trackingOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") { setTrackingOpen(false); setActiveOrder(null); }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [trackingOpen]);
+
+  const handlePaid = useCallback((order) => {
+    setActiveOrder(order);
+    setCart([]);
+    setShowPayment(false);
+    setTrackingOpen(true);
+  }, []);
+
+  function closeTracking() {
+    setTrackingOpen(false);
+    setActiveOrder(null);
+  }
+
+  function startNewOrder() {
+    setTrackingOpen(false);
+    setActiveOrder(null);
+  }
 
   function addToCart(dish) {
     setCart((current) => {
@@ -83,7 +112,14 @@ export default function App() {
         <PaymentModal
           cart={cart}
           onClose={() => setShowPayment(false)}
-          onSuccess={() => { setCart([]); setShowPayment(false); }}
+          onPaid={handlePaid}
+        />
+      )}
+      {trackingOpen && activeOrder && (
+        <OrderTracking
+          order={activeOrder}
+          onClose={closeTracking}
+          onStartNewOrder={startNewOrder}
         />
       )}
     </div>

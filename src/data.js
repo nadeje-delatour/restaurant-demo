@@ -3,6 +3,15 @@ export const deliveryInfo = {
   etaMax: 35, // average delivery estimate, in minutes
 };
 
+// Simulated order-tracking stages, compressed for demo purposes (~50 s total).
+// Each stage starts `startsAtMs` after the payment is confirmed; the last one is "delivered".
+export const trackingStages = [
+  { key: "confirmed", label: "Order confirmed", startsAtMs: 0 },
+  { key: "preparing", label: "Preparing your food", startsAtMs: 5_000 },
+  { key: "delivering", label: "On its way", startsAtMs: 20_000 },
+  { key: "delivered", label: "Delivered", startsAtMs: 50_000 },
+];
+
 export const TAX_RATE = 0.1; // 10% VAT (French restaurant/delivery rate), shared by the cart and the payment modal
 
 export const dishes = [
