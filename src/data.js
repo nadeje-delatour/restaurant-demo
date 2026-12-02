@@ -3,7 +3,7 @@ export const deliveryInfo = {
   etaMax: 35, // average delivery estimate, in minutes
 };
 
-export const TAX_RATE = 0.2; // 20% tax, shared by the cart and the payment modal
+export const TAX_RATE = 0.1; // 10% VAT (French restaurant/delivery rate), shared by the cart and the payment modal
 
 export const dishes = [
   { id: 1, name: "Bruschetta", description: "Toasted bread with tomatoes, garlic and fresh basil", price: 6.5, category: "Starters", emoji: "🍞" },
