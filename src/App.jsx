@@ -5,6 +5,7 @@ import Cart from "./components/Cart";
 import PaymentModal from "./components/PaymentModal";
 import OrderTracking from "./components/OrderTracking";
 import TrackingBadge from "./components/TrackingBadge";
+import { addToCart as addItem, cartItemCount } from "./utils/cartQuantity";
 import "./App.css";
 
 export default function App() {
@@ -51,20 +52,14 @@ export default function App() {
   }
 
   function addToCart(dish) {
-    setCart((current) => {
-      const existing = current.find((item) => item.id === dish.id);
-      if (!existing) return [...current, { ...dish, quantity: 1 }];
-      return current.map((item) =>
-        item.id === dish.id ? { ...item, quantity: item.quantity + 1 } : item
-      );
-    });
+    setCart((current) => addItem(current, dish));
   }
 
   function removeFromCart(index) {
     setCart(cart.filter((_, i) => i !== index));
   }
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const cartCount = cartItemCount(cart);
 
   return (
     <div className="app">
